@@ -20,6 +20,8 @@ tar -cf - \
   --exclude xcuserdata --exclude '*.xcuserstate' --exclude .DS_Store \
   --exclude '*.store*' --exclude '.env*' --exclude '*.pem' --exclude '*.key' \
   --exclude node_modules --exclude .vs --exclude '*.user' --exclude '*.pfx' --exclude '*.p12' \
+  --exclude '*.p8' --exclude '*.cer' --exclude '*.csr' --exclude '*.certSigningRequest' \
+  --exclude '*.keychain*' --exclude '*.provisionprofile' --exclude '*.mobileprovision' \
   --exclude 'Packaging/Windows/MarketRoute' \
   TradingAgent TradingAgent.xcodeproj TradingAgentTests Checks Fixtures script scripts Packaging Windows \
   README.md INSTALL.md HANDOFF.md project.yml .gitignore .gitattributes docs \

@@ -1,5 +1,6 @@
 build/
 dist/*.zip
+dist/SHA256SUMS
 *.store
 *.store-shm
 *.store-wal
@@ -21,6 +22,13 @@ Caddyfile*
 *.key
 *.p12
 *.pfx
+*.p8
+*.cer
+*.csr
+*.certSigningRequest
+*.provisionprofile
+*.keychain*
+dist/signed/
 *.mobileprovision
 *.dat
 *.log

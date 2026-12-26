@@ -11,7 +11,7 @@
 
 [Комплект для обеих платформ](https://github.com/hoaphatdz1403-hub/trading-agent-desktop/releases/download/v0.4.5/TradingAgent-Desktop-0.4.5.zip) · [Руководство с иллюстрациями](docs/TradingAgent-Guide-RU.pdf) · [Версия для Word](docs/TradingAgent-Guide-RU.docx) · [Протокол испытаний](HANDOFF.md)
 
-Установщики без подписи издателя. Перед запуском сверьте [контрольную сумму SHA-256](https://github.com/hoaphatdz1403-hub/trading-agent-desktop/releases/download/v0.4.5/SHA256SUMS) по [инструкции для вашей системы](INSTALL.md). Для Mac с процессором Intel эта сборка не подходит.
+В выпуске v0.4.5 установщики без подписи издателя. Приложение для macOS не проходило нотарификацию Apple. [Как проверить подпись и понять предупреждение системы](docs/SIGNING.md). Перед запуском сверьте [контрольную сумму SHA-256](https://github.com/hoaphatdz1403-hub/trading-agent-desktop/releases/download/v0.4.5/SHA256SUMS) по [инструкции для вашей системы](INSTALL.md). Для Mac с процессором Intel эта сборка не подходит.
 
 Приложение бесплатно. Для анализа с ИИ можно выбрать свои модели для разных ролей через API, токен-план, Ollama или LM Studio. Облачные провайдеры могут брать плату. В архиве нет ключей и профилей подключения.
 

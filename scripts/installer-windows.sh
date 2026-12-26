@@ -3,6 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ "$(uname -sm)" == "Darwin arm64" ]]
+if (( $# > 1 )) || [[ $# == 1 && "$1" != "--prepare-signing" ]]; then
+    echo "Usage: $0 [--prepare-signing]" >&2
+    exit 2
+fi
 I="$PWD/build/installers"
 OUT="$PWD/dist/TradingAgent-0.4.5-Windows11-x64-Setup.exe"
 mkdir -p "$I" "$PWD/dist"
@@ -61,5 +65,21 @@ for f in Path('Windows/ui').glob('*'):
 print('Installer payload, uninstaller and embedded UI verified')
 PY
 file "$app/TradingAgent.exe"
+if [[ ${1:-} == --prepare-signing ]]; then
+    # This signing path targets the already reviewed v0.4.5 payload only.
+    echo "337f42639b4e39b0d5063ebfb63620388bc3e0e9bbebc20566af0440b39b25a7  release/TradingAgent-0.4.5-Windows11-x64-Setup.exe" | shasum -a 256 -c -
+    "$seven" x -y -o"$stage/published" release/TradingAgent-0.4.5-Windows11-x64-Setup.exe >/dev/null
+    for f in "$app"/* "$app"/runtimes/win-x64/native/*.dll; do
+        [[ -f "$f" ]] || continue
+        cmp "$f" "$stage/published/${f#"$app"/}"
+    done
+    # Transport only the validated payload and icon. The Windows signer uses the
+    # build scripts in its own trusted checkout, never scripts from the archive.
+    input="$PWD/build/TradingAgent-Windows-signing-input.zip"
+    (cd "$stage" && zip -Xqr signing-input.zip win TradingAgent.ico)
+    mv "$stage/signing-input.zip" "$input"
+    shasum -a 256 "$input"
+    exit 0
+fi
 mv "$stage/TradingAgent.exe" "$OUT"
 echo "$OUT"

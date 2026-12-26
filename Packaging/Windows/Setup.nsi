@@ -5,6 +5,11 @@ Unicode true
 !define ARP "Software\Microsoft\Windows\CurrentVersion\Uninstall\TradingAgent"
 Name "Trading Agent 0.4.5"
 OutFile "${OUTPUT}"
+!ifdef SIGNTOOL
+  ; NSIS embeds its own uninstaller. Both commands must succeed before packing.
+  !uninstfinalize 'call "${SIGNTOOL}" sign ${STORE_FLAG} /s My /sha1 ${SIGNER} /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "%1"' = 0
+  !uninstfinalize 'call "${SIGNTOOL}" verify /pa /all /tw "%1"' = 0
+!endif
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\Trading Agent"
 SetCompressor /SOLID lzma
