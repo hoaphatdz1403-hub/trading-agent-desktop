@@ -1,0 +1,33 @@
+name: Prepare release attachments
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/prepare-release.yml']
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    if: github.repository == 'hoaphatdz1403-hub/trading-agent-desktop' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.before == '3892a3c9f954a89b14ca8924e5e4f05f1c8dc977')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the desktop bundle and its contents
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD -- release
+          cd release
+          echo '95b87b99abac5b73614f0725d542ef973f56f0361312355b7b925d8e71f9fc58  SHA256SUMS' | sha256sum --check --strict
+          python3 bundle.py
+          sha256sum --check --strict SHA256SUMS
+      - name: Attach verified files to the existing draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd release
+          gh api "repos/$GITHUB_REPOSITORY/releases/498679137" | jq -e '.draft == true and .tag_name == "v0.4.5" and (.assets | length == 0)'
+          gh release upload v0.4.5 --repo "$GITHUB_REPOSITORY" SHA256SUMS *.md TradingAgent-*
