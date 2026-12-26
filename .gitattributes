@@ -1,0 +1,2 @@
+# Preserve the original public certificate byte for byte, including CRLF.
+TradingAgent/MoexRoot.crt -text whitespace=cr-at-eol
