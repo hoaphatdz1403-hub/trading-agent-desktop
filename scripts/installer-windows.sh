@@ -1,0 +1,65 @@
+#!/bin/bash
+# Cross-build an x64 Windows 11 app on an Apple silicon Mac, without user data.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+[[ "$(uname -sm)" == "Darwin arm64" ]]
+I="$PWD/build/installers"
+OUT="$PWD/dist/TradingAgent-0.4.5-Windows11-x64-Setup.exe"
+mkdir -p "$I" "$PWD/dist"
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_CLI_HOME="$I"
+source scripts/windows-tools.sh
+stage=$(mktemp -d "$I/stage.XXXXXX")
+trap 'rm -rf "$stage"' EXIT
+app="$stage/win"
+mkdir -p "$app/runtimes/win-x64/native"
+R="$I/microsoft.netframework.referenceassemblies.net48/build/.NETFramework/v4.8"
+W="$I/microsoft.web.webview2"
+export NSISDIR="$I/makensis/3.13/share/nsis"
+seven="$I/sevenzip/26.06_1/libexec/7zz"
+sips -s format png -z 256 256 TradingAgent/TradingAgent.icns --out "$stage/icon.png" >/dev/null
+python3 - "$stage" <<'PY'
+import pathlib, struct, sys
+p = pathlib.Path(sys.argv[1])
+data = (p/'icon.png').read_bytes()
+assert struct.unpack('>II',data[16:24]) == (256,256)
+(p/'TradingAgent.ico').write_bytes(struct.pack('<HHHBBBBHHII',0,1,1,0,0,0,0,1,32,len(data),22)+data)
+PY
+refs=()
+for f in mscorlib System System.Core System.Drawing System.Windows.Forms System.Net.Http System.Security System.Web.Extensions System.IO.Compression System.IO.Compression.FileSystem System.Xml System.Web System.Data; do
+    refs+=("-r:$R/$f.dll")
+done
+for f in Core WinForms; do
+    lib="$W/lib/net462/Microsoft.Web.WebView2.$f.dll"
+    refs+=("-r:$lib")
+    cp "$lib" "$app/"
+done
+cp "$W/runtimes/win-x64/native/WebView2Loader.dll" "$app/runtimes/win-x64/native/"
+cp "$W/LICENSE.txt" "$W/NOTICE.txt" TradingAgent/MoexRoot.crt "$app/"
+files=()
+for f in index.html styles.css app.js engine.js host.js market.js public.js almanac.js broker.js office.js quality.js xsearch.js; do
+    files+=("-resource:Windows/ui/$f,ui.$f")
+done
+"$I/dotnet/dotnet" "$I/dotnet/sdk/8.0.428/Roslyn/bincore/csc.dll" \
+    -nologo -noconfig -nostdlib+ -target:winexe -platform:x64 -optimize+ -deterministic+ -langversion:latest -warnaserror+ \
+    -out:"$app/TradingAgent.exe" -win32manifest:Windows/TradingAgent.manifest -win32icon:"$stage/TradingAgent.ico" \
+    "${refs[@]}" "${files[@]}" Windows/*.cs
+"$I/makensis/3.13/bin/makensis" -WX -V3 "-DAPPDIR=$app" "-DOUTPUT=$stage/TradingAgent.exe" "-DAPPICON=$stage/TradingAgent.ico" Packaging/Windows/Setup.nsi
+"$seven" t "$stage/TradingAgent.exe" >/dev/null
+"$seven" x -y -o"$stage/check" "$stage/TradingAgent.exe" >/dev/null
+python3 - "$app" "$stage/check" <<'PY'
+from pathlib import Path
+import sys
+app, check = map(Path,sys.argv[1:])
+for f in app.rglob('*'):
+    if f.is_file():
+        assert f.read_bytes()==(check/f.relative_to(app)).read_bytes(), f
+exe=(check/'TradingAgent.exe').read_bytes()
+assert exe[:2]==b'MZ' and (check/'Uninstall.exe').is_file()
+for f in Path('Windows/ui').glob('*'):
+    if f.suffix in {'.js','.html','.css'}:
+        assert f.read_bytes() in exe, f
+print('Installer payload, uninstaller and embedded UI verified')
+PY
+file "$app/TradingAgent.exe"
+mv "$stage/TradingAgent.exe" "$OUT"
+echo "$OUT"

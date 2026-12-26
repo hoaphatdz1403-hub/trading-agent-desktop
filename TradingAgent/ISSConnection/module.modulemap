@@ -1,0 +1,5 @@
+module ISSConnection [system] {
+    header "ISSConnection.h"
+    link "curl"
+    export *
+}

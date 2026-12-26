@@ -1,0 +1,59 @@
+name: TradingAgent
+options:
+  bundleIdPrefix: local.tradingagent
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  xcodeVersion: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_INCLUDE_PATHS: '"$(SRCROOT)/TradingAgent/ISSConnection"'
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    CLANG_ENABLE_MODULES: YES
+targets:
+  TradingAgent:
+    type: application
+    platform: macOS
+    sources:
+      - path: TradingAgent
+        excludes:
+          - Info.plist
+          - TradingAgent.entitlements
+          - ISSConnection
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.tradingagent.mac
+        PRODUCT_NAME: Trading Agent
+        PRODUCT_MODULE_NAME: TradingAgent
+        INFOPLIST_FILE: TradingAgent/Info.plist
+        CODE_SIGN_ENTITLEMENTS: TradingAgent/TradingAgent.entitlements
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_ALLOWED: YES
+        CODE_SIGNING_REQUIRED: NO
+        ENABLE_HARDENED_RUNTIME: NO
+        COMBINE_HIDPI_IMAGES: YES
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks"
+        ENABLE_APP_SANDBOX: NO
+    scheme:
+      testTargets:
+        - TradingAgentTests
+      gatherCoverageData: false
+  TradingAgentTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - TradingAgentTests
+      - Fixtures
+    dependencies:
+      - target: TradingAgent
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.tradingagent.mac.tests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGNING_ALLOWED: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Trading Agent.app/Contents/MacOS/Trading Agent"
+        BUNDLE_LOADER: "$(TEST_HOST)"

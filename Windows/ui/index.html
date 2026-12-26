@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Trading Agent</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="brand">
+      <svg width="27" height="27" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="26" height="26" rx="7" fill="#7f9fff"/>
+        <path d="M6 19L12 12L16 16L22 8M16 8H22V14" stroke="#101420" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Trading agents
+    </div>
+    <div id="inputs" class="row grow" inert>
+      <div class="segments" id="markets" role="group" aria-label="Рынок">
+        <button data-market="us">США</button>
+        <button data-market="moex">Мосбиржа</button>
+        <button data-market="bonds">Облигации</button>
+      </div>
+      <div class="query grow">
+        <input id="ticker" aria-label="Тикер, код или название инструмента" maxlength="160" spellcheck="false" autocomplete="off">
+        <button id="search" class="icon" aria-label="Найти инструмент" title="Найти инструмент (Enter)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.7"/><path d="m12 12 5.5 5.5"/></svg>
+        </button>
+      </div>
+      <input type="date" id="date" aria-label="Дата анализа" title="Дата анализа. Очистите поле для последних доступных данных.">
+      <button id="settings" title="Настройки анализа" aria-label="Настройки">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h4m4 0h8M2 15h9m4 0h3"/><circle cx="8" cy="5" r="2.2"/><circle cx="13" cy="15" r="2.2"/></svg>
+        <span>Настройки</span>
+      </button>
+    </div>
+    <button class="primary" id="run" disabled title="Ctrl+Enter">Запустить анализ</button>
+    <select id="hits" aria-label="Выберите инструмент" hidden></select>
+  </header>
+  <div class="workspace">
+    <aside inert>
+      <div class="row">
+        <label class="caption" for="mode">Режим</label>
+        <select id="mode" class="grow">
+          <option value="live">Анализ с ИИ</option>
+          <option value="quotes">Котировки</option>
+          <option value="demo">Учебный</option>
+        </select>
+      </div>
+      <section class="history">
+        <div class="row between">
+          <h2 class="caption">Прогоны</h2>
+          <button id="new" class="icon" title="Новый анализ (Ctrl+N)" aria-label="Новый анализ">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>
+          </button>
+        </div>
+        <input type="search" id="filter" placeholder="Поиск по истории" aria-label="Поиск по истории">
+        <div id="history" tabindex="0" aria-label="Список отчётов"></div>
+      </section>
+      <section class="stack tight">
+        <button class="flat between" id="models">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="4" width="12" height="12" rx="2"/><path d="M8 1v3m4-3v3M8 16v3m4-3v3M1 8h3m-3 4h3m12-4h3m-3 4h3"/><rect x="8" y="8" width="4" height="4" rx=".5"/></svg>
+          Модели и API
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg>
+        </button>
+        <div id="estimate" class="stack tight small"></div>
+      </section>
+      <section id="export" class="stack tight"></section>
+    </aside>
+    <main>
+      <div id="storage" class="message warning" role="alert" hidden></div>
+      <div id="notice" class="message" role="status" hidden></div>
+      <div id="view" class="grow"><div class="loading" role="status">Загрузка отчётов…</div></div>
+    </main>
+  </div>
+  <footer>
+    <span class="success">Бесплатное приложение</span>
+    <span>Аналитика данных. Не является индивидуальной инвестиционной рекомендацией.</span>
+    <span>API и подписки оплачиваются отдельно</span>
+  </footer>
+  <dialog id="preferences" aria-labelledby="settings-title">
+    <div id="settings-body">
+      <header class="row between">
+        <h1 id="settings-title">Настройки</h1>
+        <button class="icon" id="close" aria-label="Закрыть настройки">×</button>
+      </header>
+      <nav id="settings-tabs" class="tabs" aria-label="Разделы настроек"></nav>
+      <div id="editor"></div>
+      <div class="row" id="actions">
+        <div id="feedback" class="grow small" role="status"></div>
+        <button id="save" class="primary">Сохранить</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-message"></p>
+    <div class="row">
+      <button id="decline" autofocus>Отмена</button>
+      <button id="accept" class="primary">Подтвердить</button>
+    </div>
+  </dialog>
+</body>
+</html>
