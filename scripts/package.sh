@@ -24,7 +24,7 @@ tar -cf - \
   --exclude '*.keychain*' --exclude '*.provisionprofile' --exclude '*.mobileprovision' \
   --exclude 'Packaging/Windows/MarketRoute' \
   TradingAgent TradingAgent.xcodeproj TradingAgentTests Checks Fixtures script scripts Packaging Windows \
-  README.md INSTALL.md HANDOFF.md project.yml .gitignore .gitattributes docs \
+  LICENSE THIRD_PARTY_NOTICES.md PRIVACY.md CODE_SIGNING.md README.md INSTALL.md HANDOFF.md project.yml .gitignore .gitattributes docs \
   | tar -xf - -C "$src"
 (cd "$STAGE" && zip -Xqry TradingAgent-source.zip TradingAgentDesktop)
 (cd "$(dirname "$APP")" && zip -Xqry "$STAGE/TradingAgent-macOS.zip" "Trading Agent.app")

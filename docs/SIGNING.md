@@ -1,5 +1,7 @@
 # Как проверить издателя Trading Agent
 
+[Code signing policy](../CODE_SIGNING.md) · [Конфиденциальность](../PRIVACY.md)
+
 ## Что доступно в v0.4.5
 
 | Файл | Результат проверки |

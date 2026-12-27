@@ -38,6 +38,9 @@
 		E2E30C24F3E5C2A1DFA0F83D /* DemoCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD33DABF834231E580BE43DC /* DemoCatalog.swift */; };
 		F3CABFB6F8EEBB03DC38B19C /* ReportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D683E9746E3DD803DCF004FE /* ReportViews.swift */; };
 		FB792C3696766D77EE691E84 /* GrokClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E7CCD5655312DCEB6FAE866 /* GrokClient.swift */; };
+		8BB113FAAE5412EE06C44A02 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 8BB113FAAE5412EE06C44A01 /* LICENSE */; };
+		8BB113FAAE5412EE06C44A12 /* THIRD_PARTY_NOTICES.md in Resources */ = {isa = PBXBuildFile; fileRef = 8BB113FAAE5412EE06C44A11 /* THIRD_PARTY_NOTICES.md */; };
+		8BB113FAAE5412EE06C44A22 /* PRIVACY.md in Resources */ = {isa = PBXBuildFile; fileRef = 8BB113FAAE5412EE06C44A21 /* PRIVACY.md */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -84,6 +87,9 @@
 		ED31F087F98FAB99AA29AB31 /* BondMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BondMath.swift; sourceTree = "<group>"; };
 		F0CBF4C02A7A36CDB1BC234E /* BondMathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BondMathTests.swift; sourceTree = "<group>"; };
 		FFDC1567757122D67BEE0DE7 /* RunStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunStore.swift; sourceTree = "<group>"; };
+		8BB113FAAE5412EE06C44A01 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
+		8BB113FAAE5412EE06C44A11 /* THIRD_PARTY_NOTICES.md */ = {isa = PBXFileReference; lastKnownFileType = text; path = THIRD_PARTY_NOTICES.md; sourceTree = "<group>"; };
+		8BB113FAAE5412EE06C44A21 /* PRIVACY.md */ = {isa = PBXFileReference; lastKnownFileType = text; path = PRIVACY.md; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -114,6 +120,9 @@
 		18C3EE71DBD568F5701D64F1 = {
 			isa = PBXGroup;
 			children = (
+				8BB113FAAE5412EE06C44A01 /* LICENSE */,
+				8BB113FAAE5412EE06C44A11 /* THIRD_PARTY_NOTICES.md */,
+				8BB113FAAE5412EE06C44A21 /* PRIVACY.md */,
 				B0C162D95BE0A05804D54F58 /* Fixtures */,
 				16717F7B8F034D0357E5083A /* TradingAgent */,
 				B4ED92F1E4D0621D55F5ED91 /* TradingAgentTests */,
@@ -283,6 +292,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				CBFAC434488D243BFD330003 /* TradingAgent.icns in Resources */,
+				8BB113FAAE5412EE06C44A02 /* LICENSE in Resources */,
+				8BB113FAAE5412EE06C44A12 /* THIRD_PARTY_NOTICES.md in Resources */,
+				8BB113FAAE5412EE06C44A22 /* PRIVACY.md in Resources */,
 				95BFC32DD35D0FE12B330002 /* MoexRoot.crt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

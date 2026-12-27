@@ -20,7 +20,7 @@ else
   trap 'rm -rf "$tmp"' EXIT
   contents="$tmp/$name.app/Contents"
   mkdir -p "$contents/MacOS" "$contents/Resources"
-  cp TradingAgent/TradingAgent.icns TradingAgent/MoexRoot.crt "$contents/Resources/"
+  cp LICENSE THIRD_PARTY_NOTICES.md PRIVACY.md TradingAgent/TradingAgent.icns TradingAgent/MoexRoot.crt "$contents/Resources/"
   xcrun swiftc -I TradingAgent/ISSConnection -parse-as-library -swift-version 5 -module-name TradingAgent \
     -target arm64-apple-macosx14.0 -O -whole-module-optimization \
     TradingAgent/*/*.swift -o "$contents/MacOS/$name"
