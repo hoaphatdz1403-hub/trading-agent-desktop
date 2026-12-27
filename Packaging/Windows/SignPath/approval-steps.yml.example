@@ -1,0 +1,68 @@
+# Inactive template. Insert into the SAME reviewed Windows job only after
+# Foundation acceptance, MFA, environment protection and manual approval setup.
+# Grant that job actions: read and contents: read. Keep the manual main-only guard.
+# These steps use the existing upload step with id "programs".
+- name: Request manual approval for the application and uninstaller
+  id: signed-programs
+  uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb
+  with:
+    api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+    organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+    project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+    signing-policy-slug: ${{ vars.SIGNPATH_MANUAL_POLICY }}
+    artifact-configuration-slug: ${{ vars.SIGNPATH_PROGRAMS_CONFIG }}
+    github-artifact-id: ${{ steps.programs.outputs.artifact-id }}
+    wait-for-completion: true
+    wait-for-completion-timeout-in-seconds: 1800
+    output-artifact-directory: build/approved-programs
+
+- name: Verify both signatures and embed the signed files
+  env:
+    SIGNPATH_CERT_SHA256: ${{ vars.SIGNPATH_CERT_SHA256 }}
+  run: node scripts/windows-build.mjs --assemble-approved build/approved-programs
+
+- name: Upload only the newly assembled installer
+  id: installer
+  uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+  with:
+    name: unsigned-setup
+    path: dist/windows/pending-setup/TradingAgent-0.4.6-Windows11-x64-Setup.exe
+    if-no-files-found: error
+    retention-days: 3
+
+- name: Request separate manual approval for the outer installer
+  uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb
+  with:
+    api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+    organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+    project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+    signing-policy-slug: ${{ vars.SIGNPATH_MANUAL_POLICY }}
+    artifact-configuration-slug: ${{ vars.SIGNPATH_INSTALLER_CONFIG }}
+    github-artifact-id: ${{ steps.installer.outputs.artifact-id }}
+    wait-for-completion: true
+    wait-for-completion-timeout-in-seconds: 1800
+    output-artifact-directory: build/approved-setup
+
+- name: Verify the signed installer
+  env:
+    SIGNPATH_CERT_SHA256: ${{ vars.SIGNPATH_CERT_SHA256 }}
+  run: node scripts/windows-build.mjs --verify-approved build/approved-setup
+
+- name: Compare the embedded files against the approved payload
+  run: |
+    $setup = Get-Item 'dist/windows/verified/TradingAgent-0.4.6-Windows11-x64-Setup.exe'
+    & "$env:ProgramFiles\7-Zip\7z.exe" x -y "-obuild/verify-setup" $setup.FullName
+    if ($LASTEXITCODE -ne 0) { throw "Cannot inspect installer" }
+    foreach ($name in 'TradingAgent.exe','Uninstall.exe') {
+      $before = (Get-FileHash -LiteralPath "dist/windows/pending-setup/$name").Hash
+      $after = (Get-FileHash -LiteralPath "build/verify-setup/$name").Hash
+      if ($before -ne $after) { throw "Changed signed payload" }
+    }
+
+- name: Keep the verified installer for manual release review
+  uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+  with:
+    name: verified-setup-for-review
+    path: dist/windows/verified/
+    if-no-files-found: error
+    retention-days: 3

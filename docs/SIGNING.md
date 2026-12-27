@@ -2,6 +2,10 @@
 
 [Code signing policy](../CODE_SIGNING.md) · [Конфиденциальность](../PRIVACY.md)
 
+## Подготовка следующей версии
+
+Для Windows 0.4.6 подготовлены отдельные маршруты выпуска через [Microsoft Store](MICROSOFT_STORE.md) и [SignPath Foundation](FOUNDATIONS.md). Для macOS направлен предварительный запрос в Eclipse Foundation. До получения и проверки подписей действуют ограничения текущего выпуска. [Результаты испытаний Windows 11](WINDOWS_QA.md).
+
 ## Что доступно в v0.4.5
 
 | Файл | Результат проверки |
@@ -53,7 +57,7 @@ MACOS_TEAM_ID='<Team ID>' NOTARY_PROFILE='<имя профиля>' ./scripts/ins
 
 Второй вызов отправляет в Apple сначала архив подписанного приложения, затем подписанный PKG. Сценарий требует Hardened Runtime, метку времени, статус `Accepted` для каждой отправки, прикрепление и проверку билетов нотарификации и одобрение Gatekeeper. Готовые ZIP, PKG и SHA256SUMS появляются в `build/signed-macos/`. В случае тайм-аута проверьте историю `notarytool` перед повторной отправкой.
 
-### Windows Authenticode
+### Windows Authenticode для v0.4.5 с собственным сертификатом
 
 1. На Mac с инструментами [сборки Windows](../Windows/README.md) запустите `./scripts/installer-windows.sh --prepare-signing`. Сценарий сравнит файлы приложения с опубликованной версией и выведет SHA-256 для `build/TradingAgent-Windows-signing-input.zip`.
 2. Перенесите этот ZIP в корень доверенной копии того же исходного кода на компьютере подписи Windows 11. Сверьте хеш через независимый канал. Этот промежуточный ZIP пользователям не распространяют.

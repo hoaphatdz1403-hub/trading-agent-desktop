@@ -14,3 +14,4 @@ TradingAgent/MoexRoot.crt -text whitespace=cr-at-eol
 *.manifest text eol=lf
 *.icns -text
 LICENSE text eol=lf
+*.cmd text eol=crlf

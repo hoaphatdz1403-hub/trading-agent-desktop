@@ -1,0 +1,23 @@
+Trading Agent Desktop | Windows 11 x64 | Russian UI
+
+Purpose
+The application displays dated market data, charts and locally generated DOCX and XLSX files. It has no brokerage login, account import, trading, payment, investment execution or fund transfer capability. Public data availability and latency vary by region. No application account or AI key is required for the core tests.
+
+Steps without credentials
+1. Launch from Start. The default mode on a new profile is “Котировки” (Quotes). Select “Мосбиржа”, type SBER, and click “Показать котировки”. Check the date and source. Repeat under “Облигации” with 26238. If all providers are unreachable a warning is expected. Use the offline demo for deterministic tests.
+2. Click + for a new report. Under “Режим”, choose “Учебный” (Demo). Select “ОФЗ 26238”. The app displays an explicitly marked synthetic report. Open “Агенты” and return to “Обзор”. Open a new demo and select SBER to check the chart periods.
+3. Click DOCX, then XLSX in the lower left. Check Downloads / Trading Agent and the success message. Select “Сохранить как…” for a different destination. Generating files does not require Office. A suitable viewer is needed to open them.
+4. Close and relaunch. Check local history, select a prior report and export again. Open “Конфиденциальность” in the footer to view the public privacy policy. Click “Сообщить об ответе ИИ” and cancel. The app must not submit a public report.
+5. Uninstall via Windows Settings. Back up wanted reports before removal. User-exported files are separate from the MSIX data directory.
+
+Live generative AI
+The optional “Анализ с ИИ” mode generates dynamic content in response to text or report requests. The user chooses a local model or their own compatible cloud service in “Модели и API”. Some providers charge the user separately. No keys are distributed. For an optional local test use a running local model server such as Ollama and an installed model, select the matching provider and model in settings, then save. Live analysis also requires market data. The user can cancel cloud analysis before data is sent to model providers. The feedback button offers a fixed public GitHub issue form after consent. The app does not populate that form with prompts, responses, files or credentials. Posting on GitHub requires a GitHub account.
+
+Restricted capability justification
+runFullTrust is required for this packaged Win32 .NET Framework 4.8 WinForms application. The application uses the system WebView2 Runtime for its embedded interface, current-user Windows DPAPI for local provider settings, Windows file dialogs and normal desktop file APIs for local reports. It can call Windows system tools for HTTPS data access, open exported files or their folder at the user's request, and contact a user-selected local model. A user-configured OpenSSH alias is optional for a specific data source and off by default. The application runs at normal user integrity. It installs no service, driver or root certificate. Package updates are handled by the Store.
+
+Privacy
+https://github.com/hoaphatdz1403-hub/trading-agent-desktop/blob/main/PRIVACY.md
+
+Support
+https://github.com/hoaphatdz1403-hub/trading-agent-desktop/issues

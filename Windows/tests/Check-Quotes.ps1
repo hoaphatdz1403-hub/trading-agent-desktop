@@ -2,7 +2,7 @@
 # Each current-price scenario writes four new reports in Downloads\Trading Agent and copies them to a test directory.
 [CmdletBinding()]
 param(
-    [ValidateSet("auto","direct","reserve","broker","history","offline","all")][string] $Scenario = "all",
+    [ValidateSet("screens","auto","direct","reserve","broker","history","offline","all")][string] $Scenario = "all",
     [string] $AppDir = "$env:LOCALAPPDATA\Programs\Trading Agent"
 )
 $ErrorActionPreference = "Stop"
@@ -21,7 +21,7 @@ try {
     foreach($name in $scenarios) {
         & .\Smoke.exe $name $exe
         if ($LASTEXITCODE -ne 0) { throw "Failed $name" }
-        if ($name -eq "history" -or $name -eq "offline") {continue}
+        if ($name -eq "screens" -or $name -eq "history" -or $name -eq "offline") {continue}
         foreach ($ticker in @("SU26238RMFS4","SBER")) {
             foreach ($format in @("docx","xlsx")) {
                 $stem=Join-Path $folder "$name-$ticker"

@@ -47,3 +47,32 @@ test('the public AI feedback template has a fixed target and no report data',()=
   assert.ok(js.includes("url:support + '/blob/main/PRIVACY.md'"));
   assert.ok(read('.github/ISSUE_TEMPLATE/ai-output.yml').includes('публичное обращение'));
 });
+
+test('SignPath templates restrict exact executable paths and match the release version',()=>{
+  const stem='Packaging/Windows/SignPath/';
+  const expected={'programs.xml':['TradingAgent.exe','Uninstall.exe'],
+    'installer.xml':['TradingAgent-'+appVersion.split('.').slice(0,3).join('.')+'-Windows11-x64-Setup.exe']};
+  for(const [file,paths] of Object.entries(expected)) {
+    const xml=read(stem+file);
+    const rules=Array.from(xml.matchAll(/<pe-file path="([^"]+)" product-name="Trading Agent Desktop" product-version="([^"]+)" file-version="([^"]+)">\s*<authenticode-sign\/>\s*<\/pe-file>/g));
+    assert.deepEqual(rules.map(x=>x[1]),paths);
+    assert.ok(rules.every(x=>x[2]===appVersion && x[3]===appVersion));
+    assert.equal(xml.split('<authenticode-sign').length-1,paths.length);
+  }
+  const workflow=read('.github/workflows/windows-release.yml');
+  assert.doesNotMatch(workflow,/secrets\.|api-token|submit-signing-request|contents: write/);
+  assert.match(workflow,/workflow_dispatch:/);
+  const sample=read(stem+'approval-steps.yml.example');
+  assert.equal(sample.split('uses: signpath/github-action-submit-signing-request@').length-1,2);
+  assert.ok(sample.includes('steps.programs.outputs.artifact-id') && sample.includes('steps.installer.outputs.artifact-id'));
+  assert.ok(sample.includes(expected['installer.xml'][0]));
+});
+
+test('the preview marker and version agree across the builder and the verifier',()=>{
+  const script=read('scripts/verify-msix.py');
+  assert.ok(script.includes(devOID.split('.')[3].split('=')[0]));
+  assert.ok(script.includes(msixVersion));
+  assert.ok(script.includes(devIdentity.Name.toLowerCase()));
+  const cmd=read('scripts/rebuild-store.cmd');
+  assert.ok(cmd.includes('--store') && !cmd.includes('--preview'));
+});

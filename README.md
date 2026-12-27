@@ -4,6 +4,8 @@
 
 [MIT License](LICENSE) · [Code signing policy](CODE_SIGNING.md) · [Конфиденциальность](PRIVACY.md) · [Сторонние компоненты](THIRD_PARTY_NOTICES.md)
 
+[Подготовка Microsoft Store](docs/MICROSOFT_STORE.md) · [Испытания Windows 0.4.6](docs/WINDOWS_QA.md) · [SignPath и Eclipse](docs/FOUNDATIONS.md)
+
 ## Скачать
 
 | Платформа | Версия | Установщик |
