@@ -30,9 +30,13 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 const digest=path=>sha(readFileSync(path));
 const check=(condition,message)=>{if(!condition)throw Error(message);};
 const run=(exe,a,options={})=>execFileSync(exe,a,{stdio:'inherit',windowsHide:true,...options});
-const ps=(cmd,variables={})=>run(join(system,'WindowsPowerShell/v1.0/powershell.exe'),
+// A pwsh parent may export its own incompatible PSModulePath. Load only
+// Windows PowerShell's built-in modules when checking the Microsoft SDK.
+const psHome=join(system,'WindowsPowerShell/v1.0');
+const ps=(cmd,variables={})=>run(join(psHome,'powershell.exe'),
   ['-NoLogo','-NoProfile','-NonInteractive','-Command',"$ErrorActionPreference='Stop'; "+cmd],
-  {env:{...process.env,...variables}});
+  {env:{...Object.fromEntries(Object.entries(process.env).filter(([k])=>k.toLowerCase()!=='psmodulepath')),
+    PSModulePath:join(psHome,'Modules'),...variables}});
 function dependency(name,url,expected) {
   const zip=join(cache,name+'.zip');
   if(!existsSync(zip) || digest(zip)!==expected) {
@@ -131,7 +135,7 @@ function storeAssets(source) {
 function buildMsix(source) {
   const sdk=nuget('sdk','microsoft.windows.sdk.buildtools','10.0.28000.3231','8a4264ae5b6294fbe74718f954fe276a5ee88c0df2b2483a6e5f53ce2be963d0');
   const tool=join(sdk,'bin/10.0.28000.0/x64/makeappx.exe');
-  ps('$s=Get-AuthenticodeSignature -LiteralPath $env:SDKFILE; if($s.Status -ne "Valid" -or $s.SignerCertificate.Subject -notmatch "^CN=Microsoft Corporation,"){throw "Invalid Microsoft SDK signature"}',{SDKFILE:tool});
+  ps('Import-Module (Join-Path $PSHOME Modules/Microsoft.PowerShell.Security/Microsoft.PowerShell.Security.psd1) -ErrorAction Stop; $s=Get-AuthenticodeSignature -LiteralPath $env:SDKFILE; if($s.Status -ne "Valid" -or $s.SignerCertificate.Subject -notmatch "^CN=Microsoft Corporation,"){throw "Invalid Microsoft SDK signature"}',{SDKFILE:tool});
   storeAssets(source);
   const name='TradingAgentDesktop-'+msixVersion+'-x64-'+(preview?'DEV-ONLY':'Store')+'.msix';
   writeFileSync(join(app,'AppxManifest.xml'),manifest);
