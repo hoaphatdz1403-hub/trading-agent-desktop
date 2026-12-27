@@ -34,3 +34,14 @@ dist/signed/
 *.log
 secrets.*
 release/
+
+# Generated packages and local Partner Center associations
+*.msix
+*.msixupload
+*.msixbundle
+*.appx
+*.appxupload
+*.appxsym
+*.store-identity.json
+Package.StoreAssociation.xml
+dist/windows/

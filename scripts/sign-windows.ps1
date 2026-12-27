@@ -67,7 +67,7 @@ try {
         throw 'Unexpected application binary for v0.4.5.'
     }
     Set-ReleaseSignature $app
-    & $nsis /NOCONFIG /WX /V3 /INPUTCHARSET UTF8 "/DAPPDIR=$payload" "/DAPPICON=$icon" `
+    & $nsis /NOCONFIG /WX /V3 /INPUTCHARSET UTF8 /DLEGACY_045 "/DAPPDIR=$payload" "/DAPPICON=$icon" `
         "/DOUTPUT=$setup" "/DSIGNTOOL=$sign" "/DSIGNER=$Thumbprint" "/DSTORE_FLAG=$storeFlag" $nsisScript
     if ($LASTEXITCODE -ne 0) { throw 'Installer build or uninstaller signing failed.' }
     Set-ReleaseSignature $setup

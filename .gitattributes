@@ -1,2 +1,16 @@
 # Preserve the original public certificate byte for byte, including CRLF.
 TradingAgent/MoexRoot.crt -text whitespace=cr-at-eol
+
+# Preserve source bytes when embedding the UI or packaging on Windows.
+*.mjs text eol=lf
+*.js text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.cs text eol=lf
+*.nsi text eol=lf
+*.md text eol=lf
+*.sh text eol=lf
+*.in text eol=lf
+*.manifest text eol=lf
+*.icns -text
+LICENSE text eol=lf

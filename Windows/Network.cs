@@ -82,7 +82,7 @@ internal static class Network {
             bool feed=uri.Host=="news.google.com"||uri.Host=="smart-lab.ru"||uri.Host=="api.stocktwits.com"||uri.Host=="www.reddit.com";
             int seconds=searchX?75:model && method=="POST"?300:feed?8:iss?7:historyPage?9:bankCard?10:25;
             timed.CancelAfter(TimeSpan.FromSeconds(bankCard ? seconds*2+1 : seconds+1));
-            message.Headers.UserAgent.ParseAdd((uri.Host=="query1.finance.yahoo.com" ? "Mozilla/5.0 " : "")+"TradingAgentWindows/0.4.5");
+            message.Headers.UserAgent.ParseAdd((uri.Host=="query1.finance.yahoo.com" ? "Mozilla/5.0 " : "")+"TradingAgentWindows/0.4.6");
             if(accept!="")message.Headers.Accept.ParseAdd(accept);
             if(method=="POST")message.Content=new StringContent(body,Encoding.UTF8,"application/json");
             if(model) {

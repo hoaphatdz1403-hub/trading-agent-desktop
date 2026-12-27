@@ -1,0 +1,52 @@
+name: Windows release build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    if: github.repository == 'hoaphatdz1403-hub/trading-agent-desktop' && github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out this exact revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Use Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Test Windows application and Store manifest
+        run: node --test "Windows/tests/*.test.mjs"
+      - name: Build standalone application and NSIS uninstaller
+        run: node scripts/windows-build.mjs --standalone
+      - name: Package the local-only development MSIX
+        run: node scripts/windows-build.mjs --preview
+      - name: Verify all MSIX blocks and compare the two application binaries
+        run: |
+          $file = @(Get-ChildItem dist/windows/preview/*-DEV-ONLY.msix)
+          if ($file.Count -ne 1) {throw 'Expected one preview package'}
+          python scripts/verify-msix.py preview $file[0].FullName --manifest dist/windows/preview/AppxManifest.xml --standalone dist/windows/standalone/TradingAgent.exe
+      - name: Preserve only first-stage signing inputs
+        id: programs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-programs
+          path: |
+            dist/windows/standalone/TradingAgent.exe
+            dist/windows/standalone/Uninstall.exe
+          if-no-files-found: error
+          retention-days: 3
+      - name: Save development MSIX for review only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MSIX-DEV-ONLY
+          path: dist/windows/preview/
+          if-no-files-found: error
+          retention-days: 3

@@ -2,7 +2,7 @@
 # Each current-price scenario writes four new reports in Downloads\Trading Agent and copies them to a test directory.
 [CmdletBinding()]
 param(
-    [ValidateSet("direct","reserve","broker","history","offline","all")][string] $Scenario = "all",
+    [ValidateSet("auto","direct","reserve","broker","history","offline","all")][string] $Scenario = "all",
     [string] $AppDir = "$env:LOCALAPPDATA\Programs\Trading Agent"
 )
 $ErrorActionPreference = "Stop"

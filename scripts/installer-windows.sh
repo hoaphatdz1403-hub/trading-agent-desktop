@@ -8,7 +8,7 @@ if (( $# > 1 )) || [[ $# == 1 && "$1" != "--prepare-signing" ]]; then
     exit 2
 fi
 I="$PWD/build/installers"
-OUT="$PWD/dist/TradingAgent-0.4.5-Windows11-x64-Setup.exe"
+OUT="$PWD/dist/TradingAgent-0.4.6-Windows11-x64-Setup.exe"
 mkdir -p "$I" "$PWD/dist"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_CLI_HOME="$I"
 source scripts/windows-tools.sh
@@ -39,6 +39,21 @@ for f in Core WinForms; do
 done
 cp "$W/runtimes/win-x64/native/WebView2Loader.dll" "$app/runtimes/win-x64/native/"
 cp "$W/LICENSE.txt" "$W/NOTICE.txt" TradingAgent/MoexRoot.crt "$app/"
+root="$PWD"
+nsis_args=("-WX" "-V3")
+if [[ ${1:-} == --prepare-signing ]]; then
+    # Reproduce only the reviewed v0.4.5 Windows client, never newer sources
+    # under a pinned old build number.
+    echo "b931f32c2b41315daf952f9decaf515da8a9d5498cd30f857d2081bd5b39dd21  release/TradingAgent-source.zip" | shasum -a 256 -c -
+    unzip -qo release/TradingAgent-source.zip 'TradingAgentDesktop/Windows/*' -d "$stage/old"
+    cd "$stage/old/TradingAgentDesktop"
+    nsis_args+=("-DLEGACY_045")
+else
+    cp LICENSE "$app/LICENSE-TradingAgent.txt"
+    cp THIRD_PARTY_NOTICES.md "$app/"
+    # Unicode NSIS uses the BOM to identify a UTF-8 license page.
+    { printf '\357\273\277'; cat PRIVACY.md; } > "$app/PRIVACY.md"
+fi
 files=()
 for f in index.html styles.css app.js engine.js host.js market.js public.js almanac.js broker.js office.js quality.js xsearch.js; do
     files+=("-resource:Windows/ui/$f,ui.$f")
@@ -47,7 +62,7 @@ done
     -nologo -noconfig -nostdlib+ -target:winexe -platform:x64 -optimize+ -deterministic+ -langversion:latest -warnaserror+ \
     -out:"$app/TradingAgent.exe" -win32manifest:Windows/TradingAgent.manifest -win32icon:"$stage/TradingAgent.ico" \
     "${refs[@]}" "${files[@]}" Windows/*.cs
-"$I/makensis/3.13/bin/makensis" -WX -V3 "-DAPPDIR=$app" "-DOUTPUT=$stage/TradingAgent.exe" "-DAPPICON=$stage/TradingAgent.ico" Packaging/Windows/Setup.nsi
+"$I/makensis/3.13/bin/makensis" "${nsis_args[@]}" "-DAPPDIR=$app" "-DOUTPUT=$stage/TradingAgent.exe" "-DAPPICON=$stage/TradingAgent.ico" "$root/Packaging/Windows/Setup.nsi"
 "$seven" t "$stage/TradingAgent.exe" >/dev/null
 "$seven" x -y -o"$stage/check" "$stage/TradingAgent.exe" >/dev/null
 python3 - "$app" "$stage/check" <<'PY'
@@ -64,6 +79,7 @@ for f in Path('Windows/ui').glob('*'):
         assert f.read_bytes() in exe, f
 print('Installer payload, uninstaller and embedded UI verified')
 PY
+cd "$root"
 file "$app/TradingAgent.exe"
 if [[ ${1:-} == --prepare-signing ]]; then
     # This signing path targets the already reviewed v0.4.5 payload only.

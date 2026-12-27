@@ -19,9 +19,12 @@ using Map = System.Collections.Generic.Dictionary<string,object>;
 
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 [assembly: AssemblyTitle("Trading Agent")]
-[assembly: AssemblyProduct("Trading Agent")]
-[assembly: AssemblyVersion("0.4.5.1")]
-[assembly: AssemblyFileVersion("0.4.5.1")]
+[assembly: AssemblyProduct("Trading Agent Desktop")]
+[assembly: AssemblyCompany("Trading Agent Desktop contributors")]
+[assembly: AssemblyCopyright("Copyright (c) 2026 Trading Agent Desktop contributors")]
+[assembly: AssemblyInformationalVersion("0.4.6.0")]
+[assembly: AssemblyVersion("0.4.6.0")]
+[assembly: AssemblyFileVersion("0.4.6.0")]
 
 namespace TradingAgent {
 internal static class Json {
@@ -49,7 +52,13 @@ internal sealed class Client : Form {
         System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.SystemDefault;
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        using (var once = new Mutex(true, @"Local\TradingAgentDesktop032", out bool first)) {
+        string instance;
+        try { instance = Store.MutexName; }
+        catch (TypeInitializationException) {
+            MessageBox.Show("Не удалось открыть профиль пакета. Проверьте установку Trading Agent.", "Trading Agent");
+            return;
+        }
+        using (var once = new Mutex(true, instance, out bool first)) {
             if (!first) {
                 MessageBox.Show("Приложение уже открыто. Перейдите к нему на панели задач.", "Trading Agent");
                 return;

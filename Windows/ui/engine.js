@@ -233,7 +233,7 @@ async function send(profile, route, { key = '', body, sessionID, signal } = {}) 
     headers['Content-Type'] = 'application/json';
     payload.body = JSON.stringify(body);
   }
-  if (plans[provider]) headers['User-Agent'] = 'TradingAgentWindows/0.4.5';
+  if (plans[provider]) headers['User-Agent'] = 'TradingAgentWindows/0.4.6';
   if (provider === 'openCodeGo' && sessionID) headers['x-opencode-session'] = sessionID;
   if (provider === 'anthropic') headers['anthropic-version'] = '2023-06-01';
   if (!body && key.trim()) payload.key = key.trim();

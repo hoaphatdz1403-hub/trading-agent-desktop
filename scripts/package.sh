@@ -18,13 +18,13 @@ mkdir -p "$src"
 export COPYFILE_DISABLE=1
 tar -cf - \
   --exclude xcuserdata --exclude '*.xcuserstate' --exclude .DS_Store \
-  --exclude '*.store*' --exclude '.env*' --exclude '*.pem' --exclude '*.key' \
+  --exclude '*.store*' --exclude 'Package.StoreAssociation.xml' --exclude '*.msix*' --exclude '*.appx*' --exclude '.env*' --exclude '*.pem' --exclude '*.key' \
   --exclude node_modules --exclude .vs --exclude '*.user' --exclude '*.pfx' --exclude '*.p12' \
   --exclude '*.p8' --exclude '*.cer' --exclude '*.csr' --exclude '*.certSigningRequest' \
   --exclude '*.keychain*' --exclude '*.provisionprofile' --exclude '*.mobileprovision' \
-  --exclude 'Packaging/Windows/MarketRoute' \
+  --exclude 'Packaging/Windows/MarketRoute' --exclude 'MarketRoute.json' --exclude '*.dat' --exclude '*.log' --exclude 'secrets.*' \
   TradingAgent TradingAgent.xcodeproj TradingAgentTests Checks Fixtures script scripts Packaging Windows \
-  LICENSE THIRD_PARTY_NOTICES.md PRIVACY.md CODE_SIGNING.md README.md INSTALL.md HANDOFF.md project.yml .gitignore .gitattributes docs \
+  LICENSE THIRD_PARTY_NOTICES.md PRIVACY.md CODE_SIGNING.md README.md INSTALL.md HANDOFF.md project.yml .gitignore .gitattributes .github/ISSUE_TEMPLATE docs \
   | tar -xf - -C "$src"
 (cd "$STAGE" && zip -Xqry TradingAgent-source.zip TradingAgentDesktop)
 (cd "$(dirname "$APP")" && zip -Xqry "$STAGE/TradingAgent-macOS.zip" "Trading Agent.app")
@@ -32,7 +32,7 @@ mv "$STAGE"/TradingAgent-*.zip "$ROOT/dist/"
 (
   cd dist
   files=(TradingAgent-source.zip TradingAgent-macOS.zip)
-  for installer in TradingAgent-0.4.4-macOS-arm64.pkg TradingAgent-0.4.5-Windows11-x64-Setup.exe; do
+  for installer in TradingAgent-0.4.4-macOS-arm64.pkg TradingAgent-0.4.6-Windows11-x64-Setup.exe; do
     if [[ -f "$installer" ]]; then files+=("$installer"); fi
   done
   shasum -a 256 "${files[@]}" > SHA256SUMS

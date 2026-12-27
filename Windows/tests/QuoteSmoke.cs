@@ -59,6 +59,7 @@ class QuoteSmoke {
         var asset=(Map)run[market=="bonds"?"bond":"stock"];
         string source=asset["priceSource"].ToString();
         string expected=scenario=="direct"?"MOEX ISS":(scenario=="reserve"||scenario=="history")?"TradeAlmanac":"Т-Инвестиции";
+        if(scenario=="auto") expected=new[]{"MOEX ISS","TradeAlmanac","Т-Инвестиции"}.Single(x=>source.Contains(x));
         if(!source.Contains(expected)||asset["isin"].ToString()!=isin||
            asset[market=="bonds"?"secid":"symbol"].ToString()!=id||
            run["status"].ToString()!="completed"||((Map)run["request"])["mode"].ToString()!="quotes"||
@@ -108,7 +109,7 @@ class QuoteSmoke {
                     browser.PostWebMessageAsJson(json.Serialize(new {id=message["id"],value=new {status=200,body="<html>Unavailable</html>"}}));
                     return;
                 }
-                bool skip=scenario=="offline" || (scenario!="direct" && domain=="iss.moex.com") ||
+                bool skip=scenario=="offline" || (scenario!="direct" && scenario!="auto" && domain=="iss.moex.com") ||
                     (scenario=="broker" && domain=="tradealmanac.com");
                 Log((skip?"simulate outage ":"GET ")+domain);
                 if(skip) {
@@ -123,7 +124,7 @@ class QuoteSmoke {
     }
     [STAThread] static int Main(string[] args) {
         scenario=args[0];
-        if(!new[]{"direct","reserve","broker","history","offline"}.Contains(scenario))return 2;
+        if(!new[]{"auto","direct","reserve","broker","history","offline"}.Contains(scenario))return 2;
         root=Path.Combine(Path.GetTempPath(),"TradingAgentTest-"+Guid.NewGuid().ToString("N"));
         var assembly=Assembly.LoadFrom(args[1]);
         var field=assembly.GetType("TradingAgent.Store").GetField("Root",BindingFlags.Static|BindingFlags.NonPublic);

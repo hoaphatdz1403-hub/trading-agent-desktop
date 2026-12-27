@@ -68,7 +68,7 @@ internal static class Moex {
             (alias=="" || Regex.IsMatch(alias,@"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}\z")),"Неверный адрес ISS.");
         string cert=CheckedRoot();
         string args="-q --silent --globoff --proto =https --noproxy \"*\" --tlsv1.2 --cacert \""+cert+
-            "\" --max-filesize 8388608 --connect-timeout 5 --max-time 10 --compressed --header \"Accept: application/json\" --user-agent TradingAgentWindows/0.4.5 --write-out \"%{http_code}\"";
+            "\" --max-filesize 8388608 --connect-timeout 5 --max-time 10 --compressed --header \"Accept: application/json\" --user-agent TradingAgentWindows/0.4.6 --write-out \"%{http_code}\"";
         Process ssh=null;
         CancellationTokenRegistration onCancel=default;
         try {

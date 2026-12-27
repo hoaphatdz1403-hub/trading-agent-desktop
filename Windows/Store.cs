@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -9,7 +10,29 @@ using Map = System.Collections.Generic.Dictionary<string,object>;
 
 namespace TradingAgent {
 internal sealed class Store {
-    internal static readonly string Root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"TradingAgent","Data");
+    // Keep the MSIX LocalState independent from an existing EXE installation.
+    // Only APPMODEL_ERROR_NO_PACKAGE means the classic installer is in use.
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, ExactSpelling=true)]
+    static extern int GetCurrentPackageFamilyName(ref uint length, StringBuilder name);
+    internal static readonly string Root;
+    internal static readonly string MutexName;
+    static Store() {
+        string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        uint length=0;
+        int result=GetCurrentPackageFamilyName(ref length,null);
+        if (result==15700) {
+            Root=Path.Combine(local,"TradingAgent","Data");
+            MutexName=@"Local\TradingAgentDesktop032";
+            return;
+        }
+        if (result!=122 || length<2 || length>256) throw new InvalidDataException("Недоступен профиль приложения.");
+        var family=new StringBuilder((int)length);
+        if (GetCurrentPackageFamilyName(ref length,family)!=0 ||
+                !Regex.IsMatch(family.ToString(),@"^[A-Za-z0-9.-]+_[A-Za-z0-9]+\z"))
+            throw new InvalidDataException("Не удалось определить имя пакета.");
+        MutexName=@"Local\TradingAgentDesktop."+family.ToString();
+        Root=Path.Combine(local,"Packages",family.ToString(),"LocalState","TradingAgent","Data");
+    }
     readonly string settings=Path.Combine(Root,"connections.dat");
     readonly string reports=Path.Combine(Root,"Reports");
     Map config=new Map { ["profiles"]=Array.Empty<object>(), ["primaryID"]="", ["overrides"]=new Map(), ["moexSSHHost"]="" };

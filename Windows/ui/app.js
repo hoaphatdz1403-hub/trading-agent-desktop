@@ -88,7 +88,7 @@ const field = (label, control) => el('label','field',label,control);
 const details = (label, ...items) => el('details','', el('summary','',label), ...items);
 
 let config, runs = [], report = null, hits = [], busy = false, controller = null;
-let market = 'us', mode = 'live', format = '', page = 'Обзор', months = 12;
+let market = 'us', mode = 'quotes', format = '', page = 'Обзор', months = 12;
 let canStopAnalysis = false, reportType = 'docx';
 const allAnalysts = ['market','social','news','fundamentals'];
 const defaults = () => ({analysts:allAnalysts.filter(id => market !== 'bonds' || id !== 'social'),
@@ -298,7 +298,9 @@ function welcome() {
         'По умолчанию все агенты используют основную модель. Для отдельных ролей можно выбрать другие подключения.')),
       btn('Модели и API',() => settings('Подключения',problem?.p),'primary')));
   }
-  if (!demo) intro.append(note('Россия · MOEX ISS с задержкой     /     США · Yahoo Finance'));
+  if (!demo) intro.append(note('Россия · MOEX ISS с задержкой     /     США · Yahoo Finance'),
+    note('Поиск и запрос цен передают код или название бумаги источникам данных. При сбое биржи возможны запросы к TradeAlmanac и Т-Инвестициям.'));
+  if (mode === 'live') intro.append(note('Ответы создаёт ИИ. Облачные API и подписки оплачиваются отдельно. Не отправляйте личные данные и ключи в вопросах.'));
   return intro;
 }
 
@@ -325,7 +327,7 @@ async function cancel() {
   host('cancel').catch(() => {});
 }
 async function execute(action) {
-  if (busy || dialog.open) return;
+  if (busy || dialog.open || $('#confirm').open) return;
   const fresh = action === 'search' || action === 'run';
   if (fresh && !ticker.value.trim()) { notice('Введите тикер или код инструмента.','warning'); ticker.focus(); return; }
   date.max = currentDay();
@@ -334,6 +336,14 @@ async function execute(action) {
     const ids = fresh ? planned() : action === 'ask' ? questionPlan(report,question).recipients : ['portfolio_manager'];
     const problem = issue(ids);
     if (problem) { settings('Подключения',problem.p); feedback(problem.label,'warning'); return; }
+    if (mode === 'live') {
+      const targets = ids.map(profile);
+      if (fresh && xProfile(config)) targets.push(xProfile(config));
+      const remote = [...new Set(targets.filter(p => !isLocal(p)).map(p => new URL(p.baseURL).host))];
+      if (remote.length && !await confirmAction('Передать данные облачным моделям?',
+          'Получатели — ' + remote.join(', ') + '. Для этого действия им могут понадобиться данные бумаги, выдержки из источников, ваш вопрос и ответы других ролей. Возможны списания по тарифу API. Чтобы работать без облачных моделей, отмените действие и выберите локальные модели для всех ролей, отключив поиск в X.',
+          'Продолжить')) return;
+    }
   }
   if (fresh) reset(action !== 'search');
   controller = new AbortController();
@@ -1012,6 +1022,17 @@ function connections(profile) {
 }
 
 
+// Send only static URLs to the browser, never a report, a query or a credential.
+const support = 'https://github.com/hoaphatdz1403-hub/trading-agent-desktop';
+$('#privacy').onclick = () => external('open',{url:support + '/blob/main/PRIVACY.md'});
+$('#report-ai').onclick = async () => {
+  if ($('#confirm').open) return;
+  if (await confirmAction('Сообщить о неприемлемом ответе ИИ',
+    'Откроется публичная форма GitHub для разработчика. Опишите проблему без личных данных, ключей, снимков экрана и содержимого отчёта. Приложение не отправляет ваш вопрос или ответ модели. Публикацию вы подтверждаете на GitHub.',
+    'Открыть форму')) {
+    await external('open',{url:support + '/issues/new?template=ai-output.yml'});
+  }
+};
 $('#new').onclick = newRun;
 $('#filter').oninput = renderHistory;
 $('#settings').onclick = () => settings();
